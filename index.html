@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAID &amp; Reed-Solomon — Interactive Visual Guide</title>
+  <meta
+    name="description"
+    content="A standalone, interactive visual guide to RAID, parity, Galois Fields, and Reed-Solomon erasure coding for undergraduates, engineers, and lecturers."
+  >
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("rs-viz-theme");
+        document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/explainer.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="RAID and Reed-Solomon Visual Guide home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span class="p"></span><span class="p"></span>
+        </span>
+        <span>Erasure&nbsp;Lab</span>
+        <span class="brand-sub">RAID &amp; Reed-Solomon</span>
+      </a>
+
+      <nav class="header-actions" aria-label="Display controls">
+        <a class="header-btn" href="#roadmap">
+          <span class="btn-label-full">Roadmap</span>
+          <span class="btn-label-short">Next</span>
+        </a>
+
+        <button
+          id="deep-dive-toggle"
+          class="header-btn"
+          type="button"
+          aria-pressed="false"
+          title="Expand all Under the Hood math and systems notes"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span class="btn-label-full">Deep Dives</span>
+          <span class="btn-label-short">Math</span>
+        </button>
+
+        <button
+          id="theme-toggle"
+          class="header-btn header-icon-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark theme"
+          title="Switch to dark theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <div class="read-progress-track" aria-hidden="true">
+      <div id="read-progress" class="read-progress-fill"></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="badge badge-data">Standalone Visual Guide</span>
+            <span class="badge">Preview · Ch 0–1</span>
+          </div>
+
+          <h1 class="hero-title">
+            Drives die. Nodes vanish. <span class="accent">Your data doesn't have to.</span>
+          </h1>
+
+          <p class="hero-lead">
+            Copying everything three times works, but wastes two-thirds of your cluster.
+            Explore how RAID, XOR parity, and Reed-Solomon erasure coding survive multiple
+            simultaneous failures using a fraction of the disk space.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#ch0">Start with Chapter 0</a>
+            <a class="btn btn-secondary" href="#ch1">Jump to RAID &amp; XOR Lab</a>
+            <button id="hero-deep-mode" class="btn btn-ghost" type="button" aria-pressed="false">
+              Expand Math &amp; Systems Notes
+            </button>
+          </div>
+
+          <p class="hero-audience">
+            Built for: fresh undergraduates · non-CS visitors · software engineers · CSE lecturers
+          </p>
+        </div>
+
+        <aside class="hero-visual" aria-label="Comparison of 3-way replication versus Reed-Solomon 4+2">
+          <div class="hero-visual-head">
+            <span>AT A GLANCE · SAME 2-FAILURE TOLERANCE</span>
+            <span class="tabular">400 MB data</span>
+          </div>
+
+          <div class="hero-visual-body">
+            <div class="glance-scheme">
+              <div class="glance-row-top">
+                <span class="glance-name">3-Way Replication (3× Mirror)</span>
+                <span class="glance-stats tabular">12 blocks · 1.2 GB stored</span>
+              </div>
+              <div class="shard-rack rack-12" aria-label="12 blocks where 2 are offline">
+                <div class="shard-chip">D0</div>
+                <div class="shard-chip">D1</div>
+                <div class="shard-chip is-lost">D2</div>
+                <div class="shard-chip">D3</div>
+                <div class="shard-chip is-copy">C1</div>
+                <div class="shard-chip is-copy">C1</div>
+                <div class="shard-chip is-copy">C1</div>
+                <div class="shard-chip is-copy">C1</div>
+                <div class="shard-chip is-copy">C2</div>
+                <div class="shard-chip is-lost">C2</div>
+                <div class="shard-chip is-copy">C2</div>
+                <div class="shard-chip is-copy">C2</div>
+              </div>
+            </div>
+
+            <div class="glance-divider" aria-hidden="true"></div>
+
+            <div class="glance-scheme">
+              <div class="glance-row-top">
+                <span class="glance-name">Reed-Solomon (4 data + 2 parity)</span>
+                <span class="glance-stats tabular">6 blocks · 600 MB stored</span>
+              </div>
+              <div class="shard-rack" aria-label="6 shards where 2 are offline">
+                <div class="shard-chip">D0</div>
+                <div class="shard-chip is-lost">D1</div>
+                <div class="shard-chip">D2</div>
+                <div class="shard-chip">D3</div>
+                <div class="shard-chip is-parity">P0</div>
+                <div class="shard-chip is-parity is-lost">P1</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual-foot">
+            <span>Both survive any 2 offline drives</span>
+            <span class="mono tabular">50% less storage</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Inline Chapter TOC -->
+    <div class="toc-wrap">
+      <div class="container">
+        <nav class="toc-strip" aria-label="Chapters">
+          <span class="toc-label">Chapters</span>
+          <a class="toc-pill is-active" href="#ch0"><span class="toc-num">00</span> Trilemma</a>
+          <a class="toc-pill" href="#ch1"><span class="toc-num">01</span> RAID &amp; Options</a>
+          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">02</span> Reed-Solomon</a>
+          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">03</span> GF(2⁸) Math</a>
+          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">04</span> Matrices</a>
+          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">05</span> Trade-offs</a>
+          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">06</span> Real World</a>
+          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">LAB</span> 2-Min Sandbox</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Chapter 0: The Storage Trilemma -->
+    <section id="ch0" class="chapter">
+      <div class="container">
+        <div class="chapter-split">
+          <div class="prose">
+            <div class="chapter-eyebrow">Chapter 00 · The Core Problem</div>
+            <h2 class="chapter-title">The Storage Trilemma</h2>
+            <p class="chapter-lead">
+              Every real storage system — from a lab NAS to a global cloud cluster — must balance
+              three competing goals at the same time.
+            </p>
+            <p>
+              If you store data on a single drive with zero extra copies, efficiency is 100% — until
+              that drive fails and everything disappears. Mirroring every file three times fixes
+              survival, but immediately triples your hardware, power, and rack bills.
+            </p>
+
+            <div class="trilemma-grid">
+              <div class="pillar-card">
+                <div class="pillar-num">01</div>
+                <div>
+                  <h3>Fault Tolerance</h3>
+                  <p>How many simultaneous dead drives or offline nodes can occur before data is lost forever?</p>
+                </div>
+              </div>
+              <div class="pillar-card">
+                <div class="pillar-num is-parity">02</div>
+                <div>
+                  <h3>Storage Efficiency</h3>
+                  <p>What fraction of total purchased disk holds real user data instead of copies or parity?</p>
+                </div>
+              </div>
+              <div class="pillar-card">
+                <div class="pillar-num is-warn">03</div>
+                <div>
+                  <h3>Rebuild &amp; Compute Cost</h3>
+                  <p>How much CPU math and network/disk reading does it take to reconstruct a missing piece?</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="chapter-takeaway">
+              <strong>Key insight:</strong> Erasure coding trades a small amount of fast CPU math for
+              dramatically lower storage overhead — letting you survive multiple failures without
+              paying for full replicas.
+            </div>
+          </div>
+
+          <div class="widget-card" aria-labelledby="trilemma-widget-title">
+            <div class="widget-head">
+              <div>
+                <h3 id="trilemma-widget-title" class="widget-title">Dataset Footprint &amp; Survival Comparator</h3>
+                <p class="widget-subtitle">Drag the slider to compare total storage needed across four strategies.</p>
+              </div>
+              <span class="badge badge-live">Live · In Browser</span>
+            </div>
+
+            <div class="widget-body">
+              <div class="slider-row">
+                <div class="slider-top">
+                  <label for="trilemma-size">Useful data size</label>
+                  <output id="trilemma-size-out" class="slider-value tabular" for="trilemma-size">400 MB</output>
+                </div>
+                <input
+                  id="trilemma-size"
+                  type="range"
+                  min="100"
+                  max="4000"
+                  step="100"
+                  value="400"
+                >
+              </div>
+
+              <div class="bar-legend" aria-label="Chart legend">
+                <span class="legend-item">
+                  <span class="legend-swatch"></span> Original data
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch is-parity"></span> Copies / parity overhead
+                </span>
+              </div>
+
+              <div id="trilemma-list" class="scheme-list"></div>
+
+              <div id="trilemma-savings" class="savings-callout" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="deep-dive">
+          <summary>
+            <span class="deep-dive-heading">
+              <span class="deep-dive-eyebrow">Under the Hood</span>
+              <span class="deep-dive-title">Why 1-Drive Protection Breaks at Scale: Rebuild Windows &amp; UREs</span>
+            </span>
+            <svg class="deep-dive-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="deep-dive-body">
+            <p>
+              With single-parity protection (like RAID 5), surviving a failed drive requires reading
+              every surviving bit across the entire array to rebuild it. Modern drives are so large
+              that encountering an <strong>Unrecoverable Read Error (URE)</strong> during that rebuild
+              is no longer a rare edge case — and a second failure during the rebuild window is fatal.
+            </p>
+            <div class="deep-dive-grid">
+              <div class="formula-box">
+                <span class="formula-label">Probability of ≥1 URE on 12.5 TB read</span>
+                12.5 TB = 10¹⁴ bits<br>
+                BER ≈ 10⁻¹⁴ (consumer HDD spec)<br>
+                P(URE) = 1 − (1 − 10⁻¹⁴)^(10¹⁴) ≈ 63.2%
+              </div>
+              <div class="formula-box">
+                <span class="formula-label">Design implication</span>
+                Large arrays rely on dual/multi-parity<br>
+                (RAID 6, RS(k, m) with m ≥ 2) plus<br>
+                per-shard checksums and background<br>
+                scrubbing to detect silent errors early.
+              </div>
+            </div>
+            <p>
+              Note also that real-world Mean Time to Data Loss (MTTDL) is dominated by
+              <strong>correlated failures</strong> — bad firmware batches, shared power shelves,
+              network switches, or thermal events — so distributed storage systems spread shards
+              across independent failure domains rather than just separate disks in one chassis.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Chapter 1: Classic RAID & Other Redundancy Options -->
+    <section id="ch1" class="chapter chapter-alt">
+      <div class="container">
+        <div class="chapter-header">
+          <div class="chapter-eyebrow">Chapter 01 · Foundations</div>
+          <h2 class="chapter-title">Classic RAID, XOR Parity &amp; Other Options</h2>
+          <p class="chapter-lead">
+            Before jumping to Reed-Solomon, try breaking classic RAID arrays yourself — then watch
+            single-bit XOR magic recover one lost drive and hit a wall on the second.
+          </p>
+        </div>
+
+        <div class="widget-pair">
+          <!-- Widget 1A: RAID Drive-Bay Simulator -->
+          <div class="widget-card" aria-labelledby="raid-widget-title">
+            <div class="widget-head">
+              <div>
+                <h3 id="raid-widget-title" class="widget-title">Interactive RAID Drive Bay</h3>
+                <p class="widget-subtitle">Switch levels and tap drives to pull them offline.</p>
+              </div>
+              <span class="badge badge-live">Live · In Browser</span>
+            </div>
+
+            <div class="widget-body">
+              <div class="segmented" role="group" aria-label="Choose RAID level">
+                <button class="seg-btn" type="button" data-raid-mode="raid0" aria-pressed="false">RAID 0</button>
+                <button class="seg-btn" type="button" data-raid-mode="raid1" aria-pressed="false">RAID 1 (3×)</button>
+                <button class="seg-btn" type="button" data-raid-mode="raid5" aria-pressed="true">RAID 5</button>
+                <button class="seg-btn" type="button" data-raid-mode="raid6" aria-pressed="false">RAID 6</button>
+              </div>
+
+              <div class="raid-metrics tabular">
+                <div class="metric-chip">
+                  <span class="metric-label">Tolerates</span>
+                  <span id="raid-metric-tol" class="metric-val">1 drive</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="metric-label">Overhead</span>
+                  <span id="raid-metric-ovh" class="metric-val">1.25×</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="metric-label">Usable</span>
+                  <span id="raid-metric-eff" class="metric-val">80%</span>
+                </div>
+              </div>
+
+              <div id="raid-drive-bay" class="drive-bay" role="group" aria-label="Storage drives"></div>
+
+              <div id="raid-status" class="status-banner" aria-live="polite"></div>
+
+              <div class="widget-actions">
+                <button id="raid-kill-1" class="btn btn-secondary btn-sm" type="button">Kill 1 Drive</button>
+                <button id="raid-kill-2" class="btn btn-secondary btn-sm" type="button">Kill 2 Drives</button>
+                <button id="raid-reset" class="btn btn-ghost btn-sm" type="button">Reset Array</button>
+                <span class="widget-hint">Tip: click any drive directly.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Widget 1B: Live Bit-Level XOR Strip -->
+          <div class="widget-card" aria-labelledby="xor-widget-title">
+            <div class="widget-head">
+              <div>
+                <h3 id="xor-widget-title" class="widget-title">Why XOR Survives 1 Loss — Not 2</h3>
+                <p class="widget-subtitle">Toggle bits to edit bytes, then simulate drive failures.</p>
+              </div>
+              <span class="badge badge-live">Live · In Browser</span>
+            </div>
+
+            <div class="widget-body">
+              <div id="xor-rows" class="xor-rows"></div>
+
+              <div class="widget-actions" role="group" aria-label="XOR fault scenarios">
+                <button class="btn btn-secondary btn-sm seg-btn" type="button" data-xor-fault="none" aria-pressed="true">All Online</button>
+                <button class="btn btn-secondary btn-sm seg-btn" type="button" data-xor-fault="one" aria-pressed="false">Fail B (1 Loss)</button>
+                <button class="btn btn-secondary btn-sm seg-btn" type="button" data-xor-fault="two" aria-pressed="false">Fail B &amp; C (2 Losses)</button>
+                <button id="xor-reset" class="btn btn-ghost btn-sm" type="button">Reset 'R','A','I'</button>
+              </div>
+
+              <div id="xor-result" class="xor-result" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ch 1C: Landscape Comparison Table -->
+        <div class="options-block">
+          <div class="options-head">
+            <h3>Where Reed-Solomon Sits Among Redundancy Options</h3>
+            <p>
+              RAID and Reed-Solomon aren't the only choices. Here is how common storage and
+              communication redundancy strategies trade off overhead, repair traffic, and flexibility.
+            </p>
+            <span class="table-scroll-note">Swipe table horizontally to compare all columns →</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th scope="col">Scheme</th>
+                  <th scope="col">Redundancy Math</th>
+                  <th scope="col">Typical Overhead</th>
+                  <th scope="col">Arbitrary Failures</th>
+                  <th scope="col">Repair Reads</th>
+                  <th scope="col">Best Fit / Trade-off</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>3-Way Replication</strong>
+                    <small>Full copies</small>
+                  </td>
+                  <td>Direct copy</td>
+                  <td class="tabular">3.0× (33% usable)</td>
+                  <td>Any 2</td>
+                  <td>1 copy</td>
+                  <td>Hot metadata &amp; ultra-fast writes; highest disk cost.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>RAID 5</strong>
+                    <small>Single parity stripe</small>
+                  </td>
+                  <td>Bitwise XOR (<code>P</code>)</td>
+                  <td class="tabular">1.25× (4+1)</td>
+                  <td>Any 1</td>
+                  <td>All <code>k</code> drives</td>
+                  <td>Simple &amp; cheap, but exposed to 2nd failure / URE on rebuild.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>RAID 6</strong>
+                    <small>Dual parity stripe</small>
+                  </td>
+                  <td>XOR + GF math (<code>P, Q</code>)</td>
+                  <td class="tabular">1.5× (4+2)</td>
+                  <td>Any 2</td>
+                  <td><code>k</code> drives</td>
+                  <td>Special case of Reed-Solomon fixed at <code>m = 2</code> parity drives.</td>
+                </tr>
+                <tr class="is-featured">
+                  <td>
+                    <strong>Reed-Solomon (MDS)</strong>
+                    <small>Tunable <code>(k, m)</code></small>
+                  </td>
+                  <td><code>GF(2⁸)</code> / matrix</td>
+                  <td class="tabular"><code>(k+m)/k</code> (e.g. 1.5×)</td>
+                  <td>Any <code>m</code></td>
+                  <td>Any <code>k</code> shards</td>
+                  <td>Optimal space per failure tolerance; higher rebuild fan-in.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>LRC (Locally Repairable)</strong>
+                    <small>Azure, HDFS-Xorbas</small>
+                  </td>
+                  <td>Local XOR + global RS</td>
+                  <td class="tabular">~1.33×–1.5×</td>
+                  <td>Guaranteed subset*</td>
+                  <td>Half of <code>k</code> (local)</td>
+                  <td>Much cheaper single-node repair at slight extra parity cost.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Fountain / RaptorQ</strong>
+                    <small>Rateless codes</small>
+                  </td>
+                  <td>Sparse XOR graphs</td>
+                  <td class="tabular">Dynamic / ~1.01×+</td>
+                  <td>Variable</td>
+                  <td><code>k + ε</code> symbols</td>
+                  <td>Ideal for multicast/streaming; not strictly optimal MDS for fixed small <code>k</code>.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>LDPC</strong>
+                    <small>Sparse parity check</small>
+                  </td>
+                  <td>Bipartite graph</td>
+                  <td class="tabular">Varies by rate</td>
+                  <td>Probabilistic</td>
+                  <td>Iterative decode</td>
+                  <td>Great for Wi-Fi, 5G &amp; SSD flash channels with noisy soft bits.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="widget-hint">
+            *Unlike Maximum Distance Separable (MDS) Reed-Solomon, LRC guarantees recovery of any <code>m</code>
+            erasures only for specific failure patterns, trading worst-case optimality for faster everyday repairs.
+          </p>
+        </div>
+
+        <details class="deep-dive">
+          <summary>
+            <span class="deep-dive-heading">
+              <span class="deep-dive-eyebrow">Under the Hood</span>
+              <span class="deep-dive-title">The Singleton Bound: Why No Scheme Can Beat m Parity Shards</span>
+            </span>
+            <svg class="deep-dive-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="deep-dive-body">
+            <p>
+              To recover a file split into <code>k</code> data shards after losing <em>any</em>
+              <code>m</code> of the <code>n = k + m</code> total shards, every pair of distinct
+              encoded codewords must differ in at least <code>m + 1</code> shards (minimum Hamming
+              distance <code>d_min ≥ m + 1</code>).
+            </p>
+            <div class="deep-dive-grid">
+              <div class="formula-box">
+                <span class="formula-label">Singleton Bound (1964)</span>
+                d_min ≤ n − k + 1<br>
+                ⇒ max arbitrary erasures = d_min − 1 ≤ n − k = m
+              </div>
+              <div class="formula-box">
+                <span class="formula-label">Maximum Distance Separable (MDS)</span>
+                Reed-Solomon achieves exact equality:<br>
+                d_min = n − k + 1<br>
+                Surviving any k of (k + m) shards is optimal.
+              </div>
+            </div>
+            <p>
+              <strong>Algebraic intuition:</strong> Each parity shard gives you one independent
+              equation. You need at least <code>m</code> independent equations to uniquely solve
+              for <code>m</code> unknown missing shards. Single-parity XOR fails on 2 missing
+              drives for the same reason <code>x + y = 7</code> has infinitely many solutions.
+              Chapters 2–4 show how polynomial arithmetic over <code>GF(2⁸)</code> builds
+              guaranteed-independent equations for any <code>(k, m)</code> with <code>k + m ≤ 256</code>.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Upcoming Chapters & Lab Preview -->
+    <section id="roadmap" class="roadmap">
+      <div class="container">
+        <div class="roadmap-head">
+          <div class="badge badge-parity">Next Milestones · Style Prototype Review</div>
+          <h2>Upcoming Chapters &amp; Interactive Lab</h2>
+          <p>
+            Once you are happy with the visual style, typography, light/dark themes, and layout
+            of Chapters 0–1 above, the remaining standalone modules plug right into this same system.
+          </p>
+        </div>
+
+        <div class="roadmap-grid">
+          <article class="roadmap-card">
+            <div class="roadmap-top">
+              <span class="roadmap-num">CHAPTER 02</span>
+              <span class="badge">Planned</span>
+            </div>
+            <h3>Reed-Solomon Intuition</h3>
+            <p>Interactive polynomial curve showing why any <code>k</code> points lock the curve, plus a live <code>(k, m)</code> overhead calculator.</p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-top">
+              <span class="roadmap-num">CHAPTER 03</span>
+              <span class="badge">Planned</span>
+            </div>
+            <h3>Galois Field GF(2⁸)</h3>
+            <p>Byte arithmetic explorer using primitive polynomial <code>0x11d</code>: XOR addition, shift-and-XOR multiplication, and exact multiplicative inverses.</p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-top">
+              <span class="roadmap-num">CHAPTER 04</span>
+              <span class="badge">Planned</span>
+            </div>
+            <h3>Systematic Matrices</h3>
+            <p>Live <code>6×4</code> matrix <code>G = V · V_top⁻¹</code> matching <code>klauspost/reedsolomon</code> byte-for-byte — kill rows and watch inversion recover data.</p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-top">
+              <span class="roadmap-num">CHAPTER 05</span>
+              <span class="badge">Planned</span>
+            </div>
+            <h3>What RS Doesn't Solve</h3>
+            <p>Silent bit-rot simulator comparing SHA-256 OFF vs. ON, plus repair bandwidth amplification, small-write penalty, and straggler reads.</p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-top">
+              <span class="roadmap-num">CHAPTER 06</span>
+              <span class="badge">Planned</span>
+            </div>
+            <h3>Real World &amp; Project Slot</h3>
+            <p>QR codes, Voyager, Backblaze, Ceph/MinIO — plus a clean modular placeholder (<code>#project-bridge</code>) ready for your future project link.</p>
+          </article>
+
+          <article class="roadmap-card is-lab">
+            <div class="roadmap-top">
+              <span class="roadmap-num">ROUTE 2 · LAB.HTML</span>
+              <span class="badge badge-parity">Planned</span>
+            </div>
+            <h3>2-Minute Guided Sandbox</h3>
+            <p>Mobile-first 5-step wizard: encode custom text or a 16×16 pixel icon, kill drives, flip bits, toggle SHA-256, and verify byte-exact recovery.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-copy">
+        <strong>Erasure Lab — RAID &amp; Reed-Solomon Interactive Showcase</strong>
+        <span>Runs 100% locally in your browser. Zero tracking, zero external network dependencies.</span>
+      </div>
+      <div class="footer-meta">
+        <span class="badge">Zero-Build HTML · CSS · ES Modules</span>
+        <span class="badge">Milestone 1 Prototype</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/theme.js"></script>
+  <script type="module" src="js/explainer.js"></script>
+</body>
+</html>
