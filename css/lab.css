@@ -1,0 +1,498 @@
+/* Mobile-first 5-step Interactive Sandbox (lab.html) */
+
+.lab-main {
+  padding: 28px 0 48px;
+}
+
+@media (max-width: 600px) {
+  .lab-main {
+    padding: 18px 0 40px;
+  }
+}
+
+/* Header Step Pills */
+.step-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.step-pill {
+  height: 10px;
+  width: 20px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  cursor: pointer;
+  transition: width var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.step-pill.is-done {
+  background: var(--data-soft);
+  border-color: var(--data);
+}
+
+.step-pill.is-active {
+  width: 34px;
+  background: var(--data);
+  border-color: var(--data);
+}
+
+@media (max-width: 480px) {
+  .step-pill {
+    width: 14px;
+    height: 9px;
+  }
+  .step-pill.is-active {
+    width: 24px;
+  }
+}
+
+/* Lab Intro Strip */
+.lab-top-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.lab-step-label {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--data-strong);
+}
+
+/* Step Card Shell */
+.lab-shell {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.lab-step {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.lab-step.is-active {
+  display: block;
+}
+
+.lab-step-head {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lab-step-head h1,
+.lab-step-head h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  letter-spacing: -0.025em;
+}
+
+.lab-step-head p {
+  margin-top: 6px;
+  font-size: 0.94rem;
+  max-width: 60ch;
+}
+
+.lab-step-body {
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.lab-step-body > * {
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  .lab-step-head,
+  .lab-step-body {
+    padding: 16px;
+  }
+}
+
+/* Step 1: Payload Picker */
+.lab-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.tab-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.tab-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.icon-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .icon-picker-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.icon-option {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.icon-option:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.icon-option[aria-pressed="true"] {
+  border-color: var(--data);
+  background: var(--data-soft);
+}
+
+.pixel-canvas {
+  width: 128px;
+  height: 128px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: var(--code-bg);
+}
+
+.pixel-canvas.is-lg {
+  width: 168px;
+  height: 168px;
+}
+
+.icon-option strong {
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.icon-option span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.text-payload-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.lab-textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.lab-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+/* Step 2: (k, m) Controls */
+.lab-sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 560px) {
+  .lab-sliders-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lab-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 680px) {
+  .lab-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Step 3 & Step 4: Shards Grid */
+.shards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 500px) {
+  .shards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shard-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--data-border);
+  background: var(--bg);
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.shard-card.is-parity {
+  border-color: var(--parity-border);
+  background: var(--parity-soft);
+}
+
+.shard-card.is-offline {
+  border-style: dashed;
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.shard-card.is-flipped {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.shard-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shard-name {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.shard-canvas {
+  width: 100%;
+  height: 54px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: var(--code-bg);
+  display: block;
+}
+
+.shard-hex-preview {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  word-break: break-all;
+}
+
+.pad-tag {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.shard-hash-line {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+  word-break: break-all;
+}
+
+.chaos-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chaos-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* Step 5: Side-by-Side Comparison */
+.verify-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .verify-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.verify-card {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.verify-card.is-ok {
+  border-color: var(--ok-border);
+  background: var(--ok-soft);
+}
+
+.verify-card.is-bad {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+.verify-text-box {
+  width: 100%;
+  min-height: 84px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.diff-bad {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-bottom: 2px solid var(--danger);
+  font-weight: 700;
+  padding: 0 1px;
+}
+
+.verify-hash {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  word-break: break-all;
+}
+
+.inv-matrix-wrap {
+  overflow-x: auto;
+}
+
+.inv-table {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.inv-table td {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+  min-width: 44px;
+}
+
+/* Bottom Step Action Bar */
+.lab-nav-bar {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lab-nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .lab-nav-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lab-nav-group {
+    justify-content: space-between;
+  }
+  .lab-nav-bar .btn {
+    flex: 1;
+  }
+}
+
+.hidden {
+  display: none !important;
+}

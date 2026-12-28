@@ -37,9 +37,9 @@
       </a>
 
       <nav class="header-actions" aria-label="Display controls">
-        <a class="header-btn" href="#roadmap">
-          <span class="btn-label-full">Roadmap</span>
-          <span class="btn-label-short">Next</span>
+        <a class="header-btn header-btn-accent" href="lab.html">
+          <span class="btn-label-full">2-Min Lab</span>
+          <span class="btn-label-short">Lab</span>
         </a>
 
         <button
@@ -95,7 +95,7 @@
         <div>
           <div class="hero-eyebrow">
             <span class="badge badge-data">Standalone Visual Guide</span>
-            <span class="badge">Preview · Ch 0–1</span>
+            <span class="badge">Complete Edition · Ch 0–6 + Lab</span>
           </div>
 
           <h1 class="hero-title">
@@ -105,12 +105,12 @@
           <p class="hero-lead">
             Copying everything three times works, but wastes two-thirds of your cluster.
             Explore how RAID, XOR parity, and Reed-Solomon erasure coding survive multiple
-            simultaneous failures using a fraction of the disk space.
+            simultaneous failures using a fraction of the storage.
           </p>
 
           <div class="hero-ctas">
-            <a class="btn btn-primary" href="#ch0">Start with Chapter 0</a>
-            <a class="btn btn-secondary" href="#ch1">Jump to RAID &amp; XOR Lab</a>
+            <a class="btn btn-primary" href="lab.html">Try the 2-Min Interactive Lab</a>
+            <a class="btn btn-secondary" href="#ch0">Start Reading (Ch 0)</a>
             <button id="hero-deep-mode" class="btn btn-ghost" type="button" aria-pressed="false">
               Expand Math &amp; Systems Notes
             </button>
@@ -182,12 +182,12 @@
           <span class="toc-label">Chapters</span>
           <a class="toc-pill is-active" href="#ch0"><span class="toc-num">00</span> Trilemma</a>
           <a class="toc-pill" href="#ch1"><span class="toc-num">01</span> RAID &amp; Options</a>
-          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">02</span> Reed-Solomon</a>
-          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">03</span> GF(2⁸) Math</a>
-          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">04</span> Matrices</a>
-          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">05</span> Trade-offs</a>
-          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">06</span> Real World</a>
-          <a class="toc-pill is-upcoming" href="#roadmap"><span class="toc-num">LAB</span> 2-Min Sandbox</a>
+          <a class="toc-pill" href="#ch2"><span class="toc-num">02</span> Reed-Solomon</a>
+          <a class="toc-pill" href="#ch3"><span class="toc-num">03</span> GF(2⁸) Math</a>
+          <a class="toc-pill" href="#ch4"><span class="toc-num">04</span> Matrices</a>
+          <a class="toc-pill" href="#ch5"><span class="toc-num">05</span> Trade-offs</a>
+          <a class="toc-pill" href="#ch6"><span class="toc-num">06</span> Real World</a>
+          <a class="toc-pill is-lab" href="lab.html"><span class="toc-num">LAB</span> 2-Min Sandbox</a>
         </nav>
       </div>
     </div>
@@ -561,73 +561,575 @@
       </div>
     </section>
 
-    <!-- Upcoming Chapters & Lab Preview -->
-    <section id="roadmap" class="roadmap">
+    <!-- Chapter 2: Reed-Solomon Intuition -->
+    <section id="ch2" class="chapter">
       <div class="container">
-        <div class="roadmap-head">
-          <div class="badge badge-parity">Next Milestones · Style Prototype Review</div>
-          <h2>Upcoming Chapters &amp; Interactive Lab</h2>
-          <p>
-            Once you are happy with the visual style, typography, light/dark themes, and layout
-            of Chapters 0–1 above, the remaining standalone modules plug right into this same system.
+        <div class="chapter-header">
+          <div class="chapter-eyebrow">Chapter 02 · Polynomials &amp; (k, m) Sharding</div>
+          <h2 class="chapter-title">Reed-Solomon Intuition</h2>
+          <p class="chapter-lead">
+            Remember why XOR hit a wall on 2 missing drives? You had 1 equation for 2 unknowns.
+            Reed-Solomon escapes that trap using polynomials: <strong>any <code>k</code> points lock
+            a unique degree-<code>(k − 1)</code> curve</strong>, so evaluating it at <code>k + m</code>
+            places lets you lose <em>any</em> <code>m</code> of them.
           </p>
         </div>
 
-        <div class="roadmap-grid">
-          <article class="roadmap-card">
-            <div class="roadmap-top">
-              <span class="roadmap-num">CHAPTER 02</span>
-              <span class="badge">Planned</span>
+        <div class="widget-pair">
+          <!-- Widget 2A: Polynomial Curve Erasure Visualizer -->
+          <div class="widget-card" aria-labelledby="poly-widget-title">
+            <div class="widget-head">
+              <div>
+                <h3 id="poly-widget-title" class="widget-title">Polynomial Curve Erasure Visualizer</h3>
+                <p class="widget-subtitle">Click points on the graph or buttons below to erase shards.</p>
+              </div>
+              <span class="badge badge-live">Live · In Browser</span>
             </div>
-            <h3>Reed-Solomon Intuition</h3>
-            <p>Interactive polynomial curve showing why any <code>k</code> points lock the curve, plus a live <code>(k, m)</code> overhead calculator.</p>
+
+            <div class="widget-body">
+              <div class="segmented" style="grid-template-columns: repeat(2, minmax(0, 1fr));" role="group" aria-label="Choose polynomial degree">
+                <button class="seg-btn" type="button" data-poly-mode="parabola" aria-pressed="true">Parabola (k=3, m=2)</button>
+                <button class="seg-btn" type="button" data-poly-mode="line" aria-pressed="false">Line (k=2, m=2)</button>
+              </div>
+
+              <div class="poly-svg-wrap">
+                <svg id="poly-svg" class="poly-svg" viewBox="0 0 560 280" role="img" aria-label="Interactive polynomial erasure plot"></svg>
+              </div>
+
+              <div id="poly-point-btns" class="poly-point-btns" role="group" aria-label="Toggle points online or erased"></div>
+
+              <div id="poly-status" class="status-banner" aria-live="polite"></div>
+
+              <div class="widget-actions">
+                <button id="poly-erase-m" class="btn btn-secondary btn-sm" type="button">Erase m Points</button>
+                <button id="poly-erase-break" class="btn btn-secondary btn-sm" type="button">Erase m + 1 (Break)</button>
+                <button id="poly-reset" class="btn btn-ghost btn-sm" type="button">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Widget 2B: (k, m) Storage & Tolerance Calculator -->
+          <div class="widget-card" aria-labelledby="km-widget-title">
+            <div class="widget-head">
+              <div>
+                <h3 id="km-widget-title" class="widget-title">(k, m) Storage &amp; Tolerance Calculator</h3>
+                <p class="widget-subtitle">Tune data shards <code>k</code> and parity shards <code>m</code> to compare overhead.</p>
+              </div>
+              <span class="badge badge-live">Live · In Browser</span>
+            </div>
+
+            <div class="widget-body">
+              <div class="preset-row" role="group" aria-label="Quick (k, m) presets">
+                <button class="preset-btn" type="button" data-km-preset="4,1" aria-pressed="false">4 + 1</button>
+                <button class="preset-btn" type="button" data-km-preset="4,2" aria-pressed="true">4 + 2 (Default)</button>
+                <button class="preset-btn" type="button" data-km-preset="6,3" aria-pressed="false">6 + 3</button>
+                <button class="preset-btn" type="button" data-km-preset="10,4" aria-pressed="false">10 + 4</button>
+              </div>
+
+              <div class="calc-sliders">
+                <div class="slider-row">
+                  <div class="slider-top">
+                    <label for="km-k">Data shards (<code>k</code>)</label>
+                    <output id="km-k-out" class="slider-value tabular" for="km-k">4</output>
+                  </div>
+                  <input id="km-k" type="range" min="2" max="12" step="1" value="4">
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-top">
+                    <label for="km-m">Parity shards (<code>m</code>)</label>
+                    <output id="km-m-out" class="slider-value tabular" for="km-m">2</output>
+                  </div>
+                  <input id="km-m" type="range" min="1" max="6" step="1" value="2">
+                </div>
+              </div>
+
+              <div class="slider-top">
+                <span style="font-size: 0.84rem; font-weight: 600;">Payload size</span>
+                <div class="preset-row" role="group" aria-label="Choose sample payload size">
+                  <button class="preset-btn" type="button" data-km-size="100" aria-pressed="false">100 MB</button>
+                  <button class="preset-btn" type="button" data-km-size="400" aria-pressed="true">400 MB</button>
+                  <button class="preset-btn" type="button" data-km-size="1000" aria-pressed="false">1 GB</button>
+                  <button class="preset-btn" type="button" data-km-size="2000" aria-pressed="false">2 GB</button>
+                </div>
+              </div>
+
+              <div id="km-shard-strip" class="km-shard-strip" aria-label="Visual layout of k data and m parity shards"></div>
+
+              <div class="calc-metrics tabular">
+                <div class="metric-chip">
+                  <span class="metric-label">Total shards</span>
+                  <span id="km-total-n" class="metric-val">6</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="metric-label">Overhead</span>
+                  <span id="km-overhead" class="metric-val">1.50×</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="metric-label">Usable</span>
+                  <span id="km-usable" class="metric-val">66.7%</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="metric-label">Survives</span>
+                  <span id="km-survives" class="metric-val">Any 2</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="metric-label">Per shard</span>
+                  <span id="km-per-shard" class="metric-val">100 MB</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="metric-label">Total stored</span>
+                  <span id="km-total-size" class="metric-val">600 MB</span>
+                </div>
+              </div>
+
+              <div id="km-savings" class="savings-callout" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="deep-dive">
+          <summary>
+            <span class="deep-dive-heading">
+              <span class="deep-dive-eyebrow">Under the Hood</span>
+              <span class="deep-dive-title">Equivalence to Linear-Block Coding, Zero-Padding &amp; Original Length</span>
+            </span>
+            <svg class="deep-dive-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="deep-dive-body">
+            <p>
+              Evaluating a degree-<code>(k − 1)</code> polynomial at <code>n = k + m</code> distinct
+              points <code>x₀, …, xₙ₋₁</code> is identical to multiplying the coefficient vector by a
+              <code>n × k</code> Vandermonde matrix. Real storage codecs convert this into
+              <strong>systematic</strong> form so the original <code>k</code> data shards stay
+              unmodified and can be read without decoding when healthy.
+            </p>
+            <div class="deep-dive-grid">
+              <div class="formula-box">
+                <span class="formula-label">Shard sizing &amp; zero-padding</span>
+                shardSize = max(1, ceil(origLen / k))<br>
+                paddingBytes = k · shardSize − origLen<br>
+                Tail bytes of shard k−1 are padded with 0x00.
+              </div>
+              <div class="formula-box">
+                <span class="formula-label">Why metadata stores original_length</span>
+                After reconstructing all k data shards,<br>
+                the decoder concatenates them and slices<br>
+                output[0 : original_length] to trim padding.
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Chapter 3: Galois Field GF(2^8) -->
+    <section id="ch3" class="chapter chapter-alt">
+      <div class="container">
+        <div class="chapter-header">
+          <div class="chapter-eyebrow">Chapter 03 · Finite-Field Arithmetic</div>
+          <h2 class="chapter-title">Galois Field GF(2⁸): Math That Fits in a Byte</h2>
+          <p class="chapter-lead">
+            Ordinary math breaks on raw bytes: <code>200 × 3 = 600</code> overflows 8 bits, and
+            division creates rounding errors like <code>1 / 3 = 0.3333…</code>. A Galois Field
+            gives us exact <code>+</code>, <code>−</code>, <code>×</code>, and <code>÷</code>
+            where <strong>every answer stays a single byte (0–255)</strong>.
+          </p>
+        </div>
+
+        <div class="tradeoff-cards" style="margin-top: 0; margin-bottom: 24px;">
+          <div class="info-card">
+            <span class="badge badge-data" style="justify-self: start;">Rule 1</span>
+            <h3>Bytes Are Polynomials</h3>
+            <p>Each bit is a 0/1 coefficient of a polynomial up to degree 7 — for example <code>0x53</code> = <code>01010011</code> = <code>x⁶ + x⁴ + x + 1</code>.</p>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-parity" style="justify-self: start;">Rule 2</span>
+            <h3>Add &amp; Subtract = XOR</h3>
+            <p>Coefficients wrap mod 2, so there are zero carries or borrows. Even better: <code>A + B = A − B = A ⊕ B</code>, and every byte cancels itself (<code>A ⊕ A = 0</code>).</p>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-ok" style="justify-self: start;">Rule 3</span>
+            <h3>Multiply mod 0x11d</h3>
+            <p>When a shift overflows bit 7 (hits <code>x⁸</code>), XORing with <code>0x11d</code> (<code>x⁸ + x⁴ + x³ + x² + 1</code>) folds the product cleanly back into one byte.</p>
+          </div>
+        </div>
+
+        <div class="widget-card" aria-labelledby="gf-widget-title">
+          <div class="widget-head">
+            <div>
+              <h3 id="gf-widget-title" class="widget-title">GF(2⁸) Byte Arithmetic Playground</h3>
+              <p class="widget-subtitle">Primitive polynomial <code>0x11d</code> (generator <code>α = 2</code>) — exact match to <code>klauspost/reedsolomon</code>.</p>
+            </div>
+            <span class="badge badge-live">Live · In Browser</span>
+          </div>
+
+          <div class="widget-body">
+            <div class="preset-row" role="group" aria-label="Byte presets">
+              <button class="preset-btn" type="button" data-gf-preset="87,131">0x57 &amp; 0x83</button>
+              <button class="preset-btn" type="button" data-gf-preset="2,128">0x02 &amp; 0x80 (Overflow!)</button>
+              <button class="preset-btn" type="button" data-gf-preset="202,83">0xCA &amp; 0x53</button>
+              <button id="gf-random" class="preset-btn" type="button">Random Bytes</button>
+            </div>
+
+            <div class="gf-inputs">
+              <div class="gf-input-card">
+                <div class="gf-input-head">
+                  <label for="gf-a-num">Byte A (0–255)</label>
+                  <input id="gf-a-num" class="gf-num-input tabular" type="number" min="0" max="255" value="87">
+                </div>
+                <input id="gf-a-range" type="range" min="0" max="255" value="87" aria-label="Byte A slider">
+                <div id="gf-a-repr" class="gf-repr tabular"></div>
+              </div>
+
+              <div class="gf-input-card">
+                <div class="gf-input-head">
+                  <label for="gf-b-num">Byte B (0–255)</label>
+                  <input id="gf-b-num" class="gf-num-input tabular" type="number" min="0" max="255" value="131">
+                </div>
+                <input id="gf-b-range" type="range" min="0" max="255" value="131" aria-label="Byte B slider">
+                <div id="gf-b-repr" class="gf-repr tabular"></div>
+              </div>
+            </div>
+
+            <div id="gf-ops-grid" class="gf-ops-grid tabular" aria-live="polite"></div>
+
+            <div>
+              <div class="matrix-panel-title" style="margin-bottom: 8px;">
+                <span>8-Step Shift-and-XOR Multiplication Trace (A ⊗ B mod 0x11d)</span>
+                <span class="badge badge-parity">Violet row = reduced by 0x1d</span>
+              </div>
+              <div class="gf-steps-wrap">
+                <table class="gf-steps-table tabular">
+                  <thead>
+                    <tr>
+                      <th scope="col">Step</th>
+                      <th scope="col">Bit of B</th>
+                      <th scope="col">Current A · xⁱ</th>
+                      <th scope="col">Accumulator</th>
+                      <th scope="col">Next Shift / Reduction</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gf-steps-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="deep-dive">
+          <summary>
+            <span class="deep-dive-heading">
+              <span class="deep-dive-eyebrow">Under the Hood</span>
+              <span class="deep-dive-title">0x11d vs. AES 0x11b, Log/Antilog Tables &amp; the 256-Shard Ceiling</span>
+            </span>
+            <svg class="deep-dive-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="deep-dive-body">
+            <div class="deep-dive-grid">
+              <div class="formula-box">
+                <span class="formula-label">Log / Antilog trick (O(1) multiply)</span>
+                exp[i] = 2ⁱ mod 0x11d (period 255)<br>
+                a ⊗ b = exp[(log[a] + log[b]) mod 255]<br>
+                a⁻¹ = exp[255 − log[a]]
+              </div>
+              <div class="formula-box">
+                <span class="formula-label">Why 0x11d and not AES's 0x11b?</span>
+                0x11b (AES) is irreducible, not primitive<br>
+                for generator 2 (2 doesn't visit all 255<br>
+                nonzero bytes). 0x11d is primitive for α=2,<br>
+                so powers of 2 cover every nonzero byte.
+              </div>
+            </div>
+            <p>
+              <strong>Why <code>k + m ≤ 256</code> in <code>GF(2⁸)</code>?</strong> Every shard needs a
+              distinct field element to act as its evaluation coordinate, and an 8-bit field only
+              contains 256 values (<code>0..255</code>). To encode more than 256 shards, libraries like
+              <code>klauspost/reedsolomon</code>'s Leopard mode step up to <code>GF(2¹⁶)</code>
+              (up to 65,536 symbols) with an <code>O(n log n)</code> additive FFT.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Chapter 4: Systematic Matrix Encoding & Live Recovery -->
+    <section id="ch4" class="chapter">
+      <div class="container">
+        <div class="chapter-header">
+          <div class="chapter-eyebrow">Chapter 04 · Systematic Matrices</div>
+          <h2 class="chapter-title">Encoding &amp; Inverting Shards Live</h2>
+          <p class="chapter-lead">
+            In production, Reed-Solomon puts the <strong>Identity matrix <code>Iₖ</code></strong> on
+            top so data shards remain untouched plaintext. Kill any 2 rows below — data or parity —
+            and watch your browser invert the surviving <code>4 × 4</code> matrix over
+            <code>GF(2⁸)</code> to recover every byte exactly.
+          </p>
+        </div>
+
+        <div class="widget-card" aria-labelledby="matrix-widget-title">
+          <div class="widget-head">
+            <div>
+              <h3 id="matrix-widget-title" class="widget-title">(4, 2) Matrix Kill-and-Reconstruct</h3>
+              <p class="widget-subtitle">Click any row (<code>D0–D3</code>, <code>P0–P1</code>) to erase that shard and trigger live recovery.</p>
+            </div>
+            <span class="badge badge-live">Live · Byte-Exact RS</span>
+          </div>
+
+          <div class="widget-body">
+            <div class="matrix-toolbar">
+              <div class="word-input-wrap">
+                <label for="matrix-word" style="font-size: 0.86rem; font-weight: 600;">4-byte input:</label>
+                <input id="matrix-word" class="word-input" type="text" maxlength="4" value="DATA" aria-label="4-character input word">
+                <div class="preset-row">
+                  <button class="preset-btn" type="button" data-matrix-word="DATA">DATA</button>
+                  <button class="preset-btn" type="button" data-matrix-word="RAID">RAID</button>
+                  <button class="preset-btn" type="button" data-matrix-word="BYTE">BYTE</button>
+                  <button class="preset-btn" type="button" data-matrix-word="NODE">NODE</button>
+                </div>
+              </div>
+
+              <div class="widget-actions">
+                <button id="matrix-kill-d1d2" class="btn btn-secondary btn-sm" type="button">Kill D1 &amp; D2</button>
+                <button id="matrix-kill-d0p0" class="btn btn-secondary btn-sm" type="button">Kill D0 &amp; P0</button>
+                <button id="matrix-kill-3" class="btn btn-secondary btn-sm" type="button">Kill 3 (Break)</button>
+                <button id="matrix-reset" class="btn btn-ghost btn-sm" type="button">Reset</button>
+              </div>
+            </div>
+
+            <div class="matrix-layout">
+              <div class="matrix-panel">
+                <div class="matrix-panel-title">
+                  <span>Generator Matrix G (6 × 4, hex) · Click Row to Erase</span>
+                  <span class="tabular">G · D = S</span>
+                </div>
+                <div id="matrix-rows" class="matrix-rows" role="group" aria-label="Generator matrix rows and shards"></div>
+              </div>
+
+              <div class="matrix-panel">
+                <div class="matrix-panel-title">
+                  <span>Live Recovery Panel</span>
+                  <span id="matrix-surviving-tag" class="tabular">Surviving: 6 / 6</span>
+                </div>
+                <div id="matrix-status" class="status-banner" aria-live="polite"></div>
+                <div id="matrix-recovery-detail" style="display: grid; gap: 10px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="deep-dive">
+          <summary>
+            <span class="deep-dive-heading">
+              <span class="deep-dive-eyebrow">Under the Hood</span>
+              <span class="deep-dive-title">Systematic Vandermonde vs. Plank's Pitfall, SIMD Throughput &amp; 4 MiB Stripes</span>
+            </span>
+            <svg class="deep-dive-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="deep-dive-body">
+            <div class="deep-dive-grid">
+              <div class="formula-box">
+                <span class="formula-label">Exact matrix construction (klauspost v1.15.0)</span>
+                V[r][c] = galExp(r, c)   (with 0⁰ = 1)<br>
+                G = V · (V[0 : k])⁻¹<br>
+                Top k×k block of G is guaranteed I_k.
+              </div>
+              <div class="formula-box">
+                <span class="formula-label">Plank's 1997 singularity pitfall</span>
+                Naively slapping I_k on top of a raw<br>
+                Vandermonde block can leave singular<br>
+                submatrices! Multiplying by V_top⁻¹ (or<br>
+                using Cauchy matrices) guarantees MDS.
+              </div>
+            </div>
+            <p>
+              <strong>Fast in production:</strong> Modern Go engines like
+              <code>klauspost/reedsolomon</code> replace byte-at-a-time loops with 4-bit split-table
+              SIMD shuffles (<code>PSHUFB</code> / AVX2 / AVX-512 / NEON), hitting multi-GB/s per core.
+              To encode huge files in constant RAM, large inputs are processed in fixed stripes
+              (e.g., <strong>4 MiB per shard</strong>), applying the exact same matrix row by row.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Chapter 5: What Reed-Solomon Doesn't Solve -->
+    <section id="ch5" class="chapter chapter-alt">
+      <div class="container">
+        <div class="chapter-header">
+          <div class="chapter-eyebrow">Chapter 05 · Engineering Reality</div>
+          <h2 class="chapter-title">What Reed-Solomon Doesn't Solve</h2>
+          <p class="chapter-lead">
+            Erasure coding recovers <em>missing</em> shards cleanly — but what if a drive lies and
+            returns a silently flipped bit? Try flipping 1 bit in Shard <code>D1</code> below while
+            <code>D2</code> is offline, first without checksums and then with SHA-256 verification.
+          </p>
+        </div>
+
+        <div class="widget-card" aria-labelledby="bitrot-widget-title">
+          <div class="widget-head">
+            <div>
+              <h3 id="bitrot-widget-title" class="widget-title">Silent Bit-Rot vs. Per-Shard SHA-256</h3>
+              <p class="widget-subtitle">Encoded payload: <code>"VERIFY DATA!"</code> (12 B → 4+2 shards, <code>D2</code> starts offline).</p>
+            </div>
+            <span class="badge badge-live">Live · Real RS + SHA-256</span>
+          </div>
+
+          <div class="widget-body">
+            <div class="widget-actions">
+              <button id="bitrot-flip-btn" class="switch-btn is-warn" type="button" aria-pressed="false">
+                Flip 1 Bit in Shard D1: OFF
+              </button>
+              <button id="bitrot-sha-btn" class="switch-btn" type="button" aria-pressed="false">
+                SHA-256 Verification: OFF
+              </button>
+              <button id="bitrot-reset-btn" class="btn btn-ghost btn-sm" type="button">Reset</button>
+            </div>
+
+            <div id="bitrot-shards" class="bitrot-grid"></div>
+
+            <div id="bitrot-status" class="status-banner" aria-live="polite"></div>
+
+            <div id="bitrot-output" class="bitrot-output"></div>
+          </div>
+        </div>
+
+        <div class="tradeoff-cards">
+          <article class="info-card">
+            <span class="badge badge-warn" style="justify-self: start;">Cost 1</span>
+            <h3>Repair Bandwidth Amplification</h3>
+            <p>
+              Rebuilding just 1 dead shard requires reading <strong><code>k</code> healthy shards</strong>
+              over the network (<code>4×</code> traffic for <code>4+2</code>, <code>10×</code> for
+              <code>10+4</code>). Cloud stores often add local XOR groups (LRC) to halve repair traffic.
+            </p>
           </article>
 
-          <article class="roadmap-card">
-            <div class="roadmap-top">
-              <span class="roadmap-num">CHAPTER 03</span>
-              <span class="badge">Planned</span>
-            </div>
-            <h3>Galois Field GF(2⁸)</h3>
-            <p>Byte arithmetic explorer using primitive polynomial <code>0x11d</code>: XOR addition, shift-and-XOR multiplication, and exact multiplicative inverses.</p>
+          <article class="info-card">
+            <span class="badge badge-warn" style="justify-self: start;">Cost 2</span>
+            <h3>Small Random-Write Penalty</h3>
+            <p>
+              Modifying 1 byte in a live database row requires recalculating and rewriting every
+              parity shard in that stripe. That is why RS excels on immutable blobs, backups, and
+              append-only checkpoints — while hot logs use replication.
+            </p>
           </article>
 
-          <article class="roadmap-card">
-            <div class="roadmap-top">
-              <span class="roadmap-num">CHAPTER 04</span>
-              <span class="badge">Planned</span>
-            </div>
-            <h3>Systematic Matrices</h3>
-            <p>Live <code>6×4</code> matrix <code>G = V · V_top⁻¹</code> matching <code>klauspost/reedsolomon</code> byte-for-byte — kill rows and watch inversion recover data.</p>
-          </article>
-
-          <article class="roadmap-card">
-            <div class="roadmap-top">
-              <span class="roadmap-num">CHAPTER 05</span>
-              <span class="badge">Planned</span>
-            </div>
-            <h3>What RS Doesn't Solve</h3>
-            <p>Silent bit-rot simulator comparing SHA-256 OFF vs. ON, plus repair bandwidth amplification, small-write penalty, and straggler reads.</p>
-          </article>
-
-          <article class="roadmap-card">
-            <div class="roadmap-top">
-              <span class="roadmap-num">CHAPTER 06</span>
-              <span class="badge">Planned</span>
-            </div>
-            <h3>Real World &amp; Project Slot</h3>
-            <p>QR codes, Voyager, Backblaze, Ceph/MinIO — plus a clean modular placeholder (<code>#project-bridge</code>) ready for your future project link.</p>
-          </article>
-
-          <article class="roadmap-card is-lab">
-            <div class="roadmap-top">
-              <span class="roadmap-num">ROUTE 2 · LAB.HTML</span>
-              <span class="badge badge-parity">Planned</span>
-            </div>
-            <h3>2-Minute Guided Sandbox</h3>
-            <p>Mobile-first 5-step wizard: encode custom text or a 16×16 pixel icon, kill drives, flip bits, toggle SHA-256, and verify byte-exact recovery.</p>
+          <article class="info-card">
+            <span class="badge badge-data" style="justify-self: start;">Mitigation</span>
+            <h3>Straggler Tail Latency</h3>
+            <p>
+              Waiting for the slowest peer hurts latency. Because any <code>k</code> shards suffice,
+              distributed clients fetch in parallel and reconstruct from the <strong>first <code>k</code>
+              shards to arrive</strong> — turning slow nodes into tolerated erasures.
+            </p>
           </article>
         </div>
+
+        <details class="deep-dive">
+          <summary>
+            <span class="deep-dive-heading">
+              <span class="deep-dive-eyebrow">Under the Hood</span>
+              <span class="deep-dive-title">Known Erasures (m) vs. Unknown Error Locations (⌊m/2⌋)</span>
+            </span>
+            <svg class="deep-dive-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="deep-dive-body">
+            <div class="deep-dive-grid">
+              <div class="formula-box">
+                <span class="formula-label">Erasure decoding (location known)</span>
+                Max recoverable losses = m<br>
+                (e.g., 4+2 tolerates any 2 dead nodes)
+              </div>
+              <div class="formula-box">
+                <span class="formula-label">Error decoding (location unknown)</span>
+                Max correctable errors = ⌊m / 2⌋<br>
+                Requires Berlekamp–Massey / syndrome<br>
+                locating — twice the parity budget!
+              </div>
+            </div>
+            <p>
+              Cryptographic digests (<strong>SHA-256</strong> or <strong>BLAKE3</strong>) stored in a
+              manifest are far cheaper than doubling parity: they instantly identify <em>which</em>
+              shard suffered silent corruption, converting an expensive unknown error into a cheap
+              known erasure.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Chapter 6: Real-World Uses, Lab Launch & Modular Project Slot -->
+    <section id="ch6" class="chapter">
+      <div class="container">
+        <div class="chapter-header">
+          <div class="chapter-eyebrow">Chapter 06 · In Production</div>
+          <h2 class="chapter-title">Where Reed-Solomon Quietly Powers the World</h2>
+          <p class="chapter-lead">
+            Invented by Irving Reed and Gustave Solomon in 1960, the exact finite-field math you
+            just explored protects everything from deep-space photos to everyday cloud storage.
+          </p>
+        </div>
+
+        <div class="realworld-grid">
+          <article class="info-card">
+            <span class="badge badge-data" style="justify-self: start;">Everyday</span>
+            <h3>QR Codes</h3>
+            <p>Level-H QR codes use Reed-Solomon so scanners still decode links even when up to <strong>30% of the printed square</strong> is scratched or covered by a logo.</p>
+          </article>
+
+          <article class="info-card">
+            <span class="badge badge-parity" style="justify-self: start;">Deep Space</span>
+            <h3>Voyager &amp; Mars Probes</h3>
+            <p>NASA paired convolutional codes with Reed-Solomon to rescue faint planetary images across billions of kilometers of cosmic noise.</p>
+          </article>
+
+          <article class="info-card">
+            <span class="badge badge-ok" style="justify-self: start;">Cloud Scale</span>
+            <h3>Backblaze, Ceph &amp; MinIO</h3>
+            <p>Object stores shard blobs across racks and regions (e.g., <code>17+3</code>, <code>8+4</code>, <code>4+2</code>), saving petabytes over 3-way replication.</p>
+          </article>
+
+          <article class="info-card">
+            <span class="badge" style="justify-self: start;">Optical Media</span>
+            <h3>CD, DVD &amp; Blu-ray</h3>
+            <p>Cross-Interleaved Reed-Solomon Coding (CIRC) spreads consecutive bits across the disc so long radial scratches become recoverable erasures.</p>
+          </article>
+        </div>
+
+        <div class="lab-cta-banner">
+          <div class="lab-cta-copy">
+            <span class="badge badge-live" style="justify-self: start;">Interactive Sandbox · Route 2</span>
+            <h3>Try the 2-Minute Hands-On Lab</h3>
+            <p>
+              Pick a 16×16 pixel-art icon or type your own message, tune <code>(k, m)</code>,
+              encode real <code>GF(2⁸)</code> shards in your browser, pull drives offline, flip
+              bits, and verify byte-exact recovery yourself.
+            </p>
+          </div>
+          <a class="btn btn-primary" href="lab.html">Launch Interactive Lab →</a>
+        </div>
+
+        <!-- MODULAR PROJECT BRIDGE: replace this isolated block once project tie-in is finalized -->
+        <aside id="project-bridge" class="project-bridge" aria-label="Project integration slot">
+          <span class="badge" style="justify-self: start;">Standalone Showcase · Optional Tie-In Slot</span>
+          <h3>Modular Project Link (Reserved)</h3>
+          <p>
+            Chapters 0–6 and the interactive lab are intentionally 100% standalone RAID and
+            erasure coding education. A link and summary connecting this showcase to the broader
+            distributed system project can be dropped into <code>#project-bridge</code> once finalized.
+          </p>
+        </aside>
+        <!-- /MODULAR PROJECT BRIDGE -->
       </div>
     </section>
   </main>
@@ -639,8 +1141,8 @@
         <span>Runs 100% locally in your browser. Zero tracking, zero external network dependencies.</span>
       </div>
       <div class="footer-meta">
-        <span class="badge">Zero-Build HTML · CSS · ES Modules</span>
-        <span class="badge">Milestone 1 Prototype</span>
+        <a class="badge badge-data" href="lab.html">Open 2-Min Lab →</a>
+        <span class="badge">Offline-Ready · Client-Side GF(2⁸)</span>
       </div>
     </div>
   </footer>

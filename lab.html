@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Reed-Solomon Sandbox — Erasure Lab</title>
+  <meta
+    name="description"
+    content="Mobile-first 5-step Reed-Solomon erasure coding sandbox running real GF(2^8) (0x11d) and pure-JS SHA-256 directly in your browser."
+  >
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("rs-viz-theme");
+        document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/explainer.css">
+  <link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to sandbox</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Back to RAID and Reed-Solomon visual guide">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span class="p"></span><span class="p"></span>
+        </span>
+        <span>←&nbsp;Guide</span>
+        <span class="brand-sub">Interactive Lab</span>
+      </a>
+
+      <div class="header-actions">
+        <div class="step-pills" role="navigation" aria-label="Lab steps">
+          <button class="step-pill is-active" type="button" data-go-step="1" aria-label="Step 1: Choose Payload"></button>
+          <button class="step-pill" type="button" data-go-step="2" aria-label="Step 2: Configure k and m"></button>
+          <button class="step-pill" type="button" data-go-step="3" aria-label="Step 3: Live Encode"></button>
+          <button class="step-pill" type="button" data-go-step="4" aria-label="Step 4: Chaos Lab"></button>
+          <button class="step-pill" type="button" data-go-step="5" aria-label="Step 5: Reconstruct and Verify"></button>
+        </div>
+
+        <button
+          id="theme-toggle"
+          class="header-btn header-icon-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark theme"
+          title="Switch to dark theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="lab-main">
+    <div class="container lab-shell">
+      <div class="lab-top-meta">
+        <span id="lab-step-label" class="lab-step-label">Step 1 of 5 · Choose Payload</span>
+        <span class="badge badge-live">Live · GF(2⁸) 0x11d</span>
+      </div>
+
+      <!-- STEP 1: Choose Payload -->
+      <section id="step-1" class="lab-step is-active" aria-labelledby="s1-title">
+        <div class="lab-step-head">
+          <div>
+            <h1 id="s1-title">Choose Data to Protect</h1>
+            <p>Pick a crisp 16×16 pixel-art icon (256 bytes = 1 byte per pixel) or enter any custom text message.</p>
+          </div>
+          <span class="badge badge-data">Step 1 / 5</span>
+        </div>
+
+        <div class="lab-step-body">
+          <div class="lab-tabs" role="group" aria-label="Payload type">
+            <button id="tab-pixel" class="tab-btn" type="button" aria-pressed="true">16×16 Pixel Art</button>
+            <button id="tab-text" class="tab-btn" type="button" aria-pressed="false">Custom Text</button>
+          </div>
+
+          <div id="panel-pixel" class="icon-picker-grid"></div>
+
+          <div id="panel-text" class="text-payload-wrap hidden">
+            <label for="lab-text-input" style="font-weight: 600; font-size: 0.9rem;">Message to shard (UTF-8):</label>
+            <textarea id="lab-text-input" class="lab-textarea" maxlength="512"></textarea>
+            <div class="preset-row" id="lab-text-presets"></div>
+          </div>
+
+          <div class="lab-meta-bar tabular">
+            <span id="lab-payload-summary">Selected: Voyager Probe · 256 bytes</span>
+            <span id="lab-payload-hash">sha256: —</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: Configure (k, m) -->
+      <section id="step-2" class="lab-step" aria-labelledby="s2-title">
+        <div class="lab-step-head">
+          <div>
+            <h2 id="s2-title">Configure Reed-Solomon (k, m)</h2>
+            <p>Split your payload into <code>k</code> data shards and generate <code>m</code> parity shards so any <code>m</code> can vanish.</p>
+          </div>
+          <span class="badge badge-parity">Step 2 / 5</span>
+        </div>
+
+        <div class="lab-step-body">
+          <div class="preset-row" role="group" aria-label="Quick (k, m) presets">
+            <button class="preset-btn" type="button" data-lab-km="4,1" aria-pressed="false">4 + 1 (RAID-5 style)</button>
+            <button class="preset-btn" type="button" data-lab-km="4,2" aria-pressed="true">4 + 2 (Balanced)</button>
+            <button class="preset-btn" type="button" data-lab-km="6,3" aria-pressed="false">6 + 3 (High Resilience)</button>
+            <button class="preset-btn" type="button" data-lab-km="2,2" aria-pressed="false">2 + 2 (Symmetric)</button>
+          </div>
+
+          <div class="lab-sliders-grid">
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="lab-k">Data shards (<code>k</code>)</label>
+                <output id="lab-k-out" class="slider-value tabular" for="lab-k">4</output>
+              </div>
+              <input id="lab-k" type="range" min="2" max="8" step="1" value="4">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="lab-m">Parity shards (<code>m</code>)</label>
+                <output id="lab-m-out" class="slider-value tabular" for="lab-m">2</output>
+              </div>
+              <input id="lab-m" type="range" min="1" max="4" step="1" value="2">
+            </div>
+          </div>
+
+          <div id="lab-km-strip" class="km-shard-strip" aria-label="Shard layout"></div>
+
+          <div class="lab-metrics-grid tabular">
+            <div class="metric-chip">
+              <span class="metric-label">Total shards</span>
+              <span id="lab-m-n" class="metric-val">6</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">Overhead</span>
+              <span id="lab-m-ovh" class="metric-val">1.50×</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">Shard size</span>
+              <span id="lab-m-size" class="metric-val">64 B</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">Zero padding</span>
+              <span id="lab-m-pad" class="metric-val">0 B</span>
+            </div>
+          </div>
+
+          <div id="lab-km-callout" class="savings-callout" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- STEP 3: Live Encode -->
+      <section id="step-3" class="lab-step" aria-labelledby="s3-title">
+        <div class="lab-step-head">
+          <div>
+            <h2 id="s3-title">Live Encoded Shards &amp; Checksums</h2>
+            <p>Computed directly in your browser using systematic Vandermonde encoding (<code>G = V · V_top⁻¹</code>) and pure-JS SHA-256.</p>
+          </div>
+          <span class="badge badge-ok">Step 3 / 5</span>
+        </div>
+
+        <div class="lab-step-body">
+          <div class="lab-meta-bar tabular">
+            <span id="lab-encode-meta">Encoded in — ms</span>
+            <span>Cobalt = untouched data · Violet = algebraic parity</span>
+          </div>
+          <div id="lab-encoded-shards" class="shards-grid"></div>
+        </div>
+      </section>
+
+      <!-- STEP 4: Chaos Lab -->
+      <section id="step-4" class="lab-step" aria-labelledby="s4-title">
+        <div class="lab-step-head">
+          <div>
+            <h2 id="s4-title">Chaos Lab: Break Drives &amp; Flip Bits</h2>
+            <p>Pull drives offline to simulate erasures — or flip a byte silently and test whether SHA-256 catches it.</p>
+          </div>
+          <span class="badge badge-warn">Step 4 / 5</span>
+        </div>
+
+        <div class="lab-step-body">
+          <div class="chaos-controls">
+            <button id="lab-kill-m" class="btn btn-secondary btn-sm" type="button">Kill m Drives</button>
+            <button id="lab-kill-break" class="btn btn-secondary btn-sm" type="button">Kill m + 1 (Break)</button>
+            <button id="lab-reset-drives" class="btn btn-ghost btn-sm" type="button">Restore All</button>
+            <button id="lab-sha-toggle" class="switch-btn" type="button" aria-pressed="true">
+              SHA-256 Verification: ON
+            </button>
+          </div>
+
+          <div id="lab-chaos-status" class="status-banner" aria-live="polite"></div>
+
+          <div id="lab-chaos-shards" class="shards-grid"></div>
+        </div>
+      </section>
+
+      <!-- STEP 5: Reconstruct & Verify -->
+      <section id="step-5" class="lab-step" aria-labelledby="s5-title">
+        <div class="lab-step-head">
+          <div>
+            <h2 id="s5-title">Reconstruct &amp; Verify</h2>
+            <p>Inverting the surviving <code>k × k</code> submatrix over <code>GF(2⁸)</code> and comparing byte-for-byte against the original.</p>
+          </div>
+          <span class="badge badge-live">Step 5 / 5</span>
+        </div>
+
+        <div class="lab-step-body">
+          <div id="lab-verify-status" class="status-banner" aria-live="polite"></div>
+
+          <div id="lab-verify-actions" class="chaos-controls"></div>
+
+          <div id="lab-verify-compare" class="verify-grid"></div>
+
+          <details id="lab-matrix-details" class="deep-dive" style="margin-top: 0;">
+            <summary>
+              <span class="deep-dive-heading">
+                <span class="deep-dive-eyebrow">Under the Hood</span>
+                <span class="deep-dive-title">Inspect Inverted k × k Recovery Matrix (G')⁻¹</span>
+              </span>
+              <svg class="deep-dive-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="deep-dive-body">
+              <div id="lab-inv-matrix" class="inv-matrix-wrap"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Wizard Bottom Navigation -->
+      <div class="lab-nav-bar">
+        <div class="lab-nav-group">
+          <button id="lab-back-btn" class="btn btn-secondary" type="button">← Back</button>
+          <button id="lab-reset-all" class="btn btn-ghost" type="button">Reset Lab</button>
+        </div>
+        <div class="lab-nav-group">
+          <button id="lab-next-btn" class="btn btn-primary" type="button">Configure (k, m) →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-copy">
+        <strong>Erasure Lab — 2-Minute Guided Sandbox</strong>
+        <span>Runs 100% locally in your browser. Zero network calls, byte-exact to <code>klauspost/reedsolomon v1.15.0</code>.</span>
+      </div>
+      <div class="footer-meta">
+        <a class="badge badge-data" href="index.html">← Back to Visual Guide</a>
+        <span class="badge">GF(2⁸) · 0x11d · Pure-JS SHA-256</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/theme.js"></script>
+  <script type="module" src="js/lab.js"></script>
+</body>
+</html>

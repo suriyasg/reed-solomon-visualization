@@ -47,15 +47,15 @@ This repository hosts a **standalone** conference showcase explaining RAID, pari
 
 | Path | Responsibility | Status |
 | :--- | :--- | :--- |
-| `index.html` | Main scrolling explainer (Hero, TOC, Ch 0, Ch 1, Roadmap; Ch 2–6 upcoming) | Milestone 1 (Hero + Ch 0–1) |
-| `css/tokens.css` | Light & Dark CSS custom properties, typography stacks, spacing, radii | Milestone 1 |
-| `css/base.css` | Reset, prose hierarchy, sticky header, `#read-progress`, buttons, badges, `.deep-dive`, footer | Milestone 1 |
-| `css/explainer.css` | Hero card, TOC strip, chapter layouts, Trilemma bars, RAID bay, XOR strip, comparison table, roadmap | Milestone 1 |
-| `js/theme.js` | Light/Dark theme persistence + synchronized `Deep Dives` master toggle | Milestone 1 |
-| `js/explainer.js` | Scroll progress, `IntersectionObserver` TOC highlighting, Ch 0 comparator, Ch 1A RAID bay, Ch 1B XOR lab | Milestone 1 |
-| `lab.html`, `css/lab.css`, `js/lab.js` | Mobile-first 5-step guided interactive sandbox | Upcoming |
-| `js/gf256.js`, `js/rs.js`, `js/sha256.js`, `js/payloads.js` | Real `GF(2^8)` (`0x11d`) RS codec, pure-JS SHA-256, text + 16×16 pixel-art payloads | Upcoming |
-| `tests/verify_parity.mjs`, `tests/go_parity_check.sh` | Automated math checks & cross-check against `go-reed-solomon` | Upcoming |
+| `index.html` | Main scrolling explainer (Hero, TOC, Chapters 0–6, modular `#project-bridge`) | Complete |
+| `css/tokens.css` | Light & Dark CSS custom properties, typography stacks, spacing, radii | Complete |
+| `css/base.css` | Reset, prose hierarchy, sticky header, `#read-progress`, buttons, badges, `.deep-dive`, footer | Complete |
+| `css/explainer.css` | Hero card, TOC strip, chapter layouts, Ch 0–6 widgets, comparison table, `#project-bridge` | Complete |
+| `js/theme.js` | Light/Dark theme persistence + synchronized `Deep Dives` master toggle | Complete |
+| `js/explainer.js` | Scroll progress, `IntersectionObserver` TOC highlighting, Ch 0–5 live interactive widgets | Complete |
+| `lab.html`, `css/lab.css`, `js/lab.js` | Mobile-first 5-step guided interactive sandbox (text & 16×16 pixel-art payloads) | Complete |
+| `js/gf256.js`, `js/rs.js`, `js/sha256.js`, `js/payloads.js` | Real `GF(2^8)` (`0x11d`) RS codec, pure-JS SHA-256, pixel-art/text payloads & canvas renderers | Complete |
+| `tests/verify_parity.mjs`, `tests/go_parity_check.sh` | Automated math checks & byte-exact cross-check against `klauspost/reedsolomon v1.15.0` | Complete |
 
 ---
 
@@ -63,10 +63,12 @@ This repository hosts a **standalone** conference showcase explaining RAID, pari
 
 - Use modern vanilla ES modules (`export` / `import`), strict scoping, semantic HTML5, and CSS custom properties from `css/tokens.css` (avoid hardcoded hex values in component stylesheets).
 - Quote paths in shell commands — the project directory contains spaces.
-- Local preview:
+- Local preview & parity checks:
 
 ```bash
 python3 -m http.server 8080
+node tests/verify_parity.mjs
+bash tests/go_parity_check.sh
 ```
 
 - When verifying UI changes, check both **desktop (`1280×800`)** and **mobile (`390×844`)** viewports in **Light** and **Dark** themes, with zero console errors and zero horizontal overflow.
