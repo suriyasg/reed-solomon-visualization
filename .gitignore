@@ -6,3 +6,15 @@ Thumbs.db
 .idea/
 node_modules/
 .tmp/
+
+# Built static site & compiled LaTeX PDF / build artifacts (built by GitHub Actions)
+_site/
+docs/rs-math-notes.pdf
+latex/*.aux
+latex/*.fdb_latexmk
+latex/*.fls
+latex/*.log
+latex/*.out
+latex/*.pdf
+latex/*.synctex.gz
+latex/*.toc
