@@ -22,12 +22,9 @@
 
 \maketitle
 \begin{center}
-Prepared by Suriya, Gemini, Claude
+Prepared by Suriya
 \end{center}
-\vspace{2em}
-\tableofcontents
-\thispagestyle{empty}
-\clearpage
+\vspace{1.2em}
 
 % =====================================================================
 \section{The Absolute Smallest Case ($k = 1$ Data, $m = 1$ Parity)}
@@ -122,7 +119,7 @@ Because $G' D = S$, multiplying both sides on the left by $(G')^{-1}$ gives:
 \[
 (G')^{-1} G' D = (G')^{-1} S \implies I \cdot D = (G')^{-1} S
 \]
-For this to always work, \textbf{every possible $2 \times 2$ submatrix $G'$ taken from $G$ must be invertible}. That is why real systems construct $G$ using \textbf{Vandermonde} or \textbf{Cauchy} matrices.
+For this to always work, \textbf{every possible $2 \times 2$ submatrix $G'$ taken from $G$ must be invertible}. The simple rows $[1, 1]$ and $[1, 2]$ above work for $k = 2, m = 2$, but simply stacking an identity block $I_k$ on top of raw Vandermonde rows can produce singular (non-invertible) submatrices for larger $(k, m)$---a classic pitfall documented in James Plank's 1997 errata. In practice, systems either use a \textbf{Cauchy} parity block or transform a full Vandermonde matrix $V$ via $G = V \cdot V_{\text{top}}^{-1}$ (as in \texttt{klauspost/reedsolomon}), which guarantees every $k \times k$ submatrix is invertible while keeping the top $k \times k$ block equal to $I_k$. (For $k = 2, m = 2$, that transform yields slightly different---but equally valid---parity rows than the hand-friendly $[1, 1]$ and $[1, 2]$ used here.)
 
 % =====================================================================
 \section{How Real Systems Store Bytes Using This Matrix}
@@ -295,11 +292,11 @@ Write $200 = \texttt{11001000}_2$ and $5 = \texttt{00000101}_2$.
     \item \textbf{Result:} Remaining 8 bits are $\texttt{11001111}_2 = \mathbf{207}$ (\texttt{0xCF}). So in $GF(2^8)$, $200 \times 5 = 207$.
 \end{itemize}
 
-\subsection{How Real Libraries Make This Fast}
+\subsection{How Real Libraries Make This Fast}\label{sec:fast}
 Production Reed--Solomon libraries do not run bit-by-bit loops on every byte. Because there are only $255$ nonzero bytes in $GF(2^8)$, they either:
 \begin{itemize}
-    \item Precompute two tiny \textbf{256-byte log / anti-log tables}, turning multiplication into \texttt{exp[(log[a] + log[b]) \% 255]} and division into \texttt{exp[(log[a] - log[b] + 255) \% 255]}.
-    \item Use CPU \textbf{SIMD nibble-lookup instructions} (such as x86 \texttt{PSHUFB} or ARM \texttt{VTBL}) to multiply 16 or 32 bytes at once in a few clock cycles.
+    \item Precompute two tiny \textbf{256-byte log / anti-log tables}, turning multiplication into \texttt{exp[(log[a] + log[b]) \% 255]} and division into \texttt{exp[(log[a] - log[b] + 255) \% 255]} (handling $0$ separately, since $0$ has no logarithm).
+    \item Use CPU \textbf{SIMD nibble-lookup instructions} (such as x86 \texttt{PSHUFB}/\texttt{VPSHUFB} or ARM \texttt{TBL}/\texttt{VTBL}) to multiply 16, 32, or 64 bytes at once in a few clock cycles.
 \end{itemize}
 
 % =====================================================================
@@ -330,8 +327,15 @@ Reading off the \texttt{1} bits turns $200$ into the polynomial $x^7 + x^6 + x^3
     \[
     P(x) = x^8 + x^4 + x^3 + x^2 + 1
     \]
-    Similarly, your 4-bit mask $\texttt{1011}_2$ in $GF(2^3)$ represents $x^3 + x + 1$. Both are \textbf{irreducible polynomials}---they cannot be factored into smaller polynomials over $\{0, 1\}$, making them the polynomial equivalent of prime numbers.
+    Similarly, your 4-bit mask $\texttt{1011}_2$ in $GF(2^3)$ represents $x^3 + x + 1$. Both are \textbf{irreducible polynomials}---they cannot be factored into smaller polynomials over $\{0, 1\}$, making them the polynomial equivalent of prime numbers. Moreover, $\texttt{0x11D}$ is \textbf{primitive} for generator $2$: powers of $2$ visit all $255$ nonzero bytes, which enables the log/anti-log tables in Section~\ref{sec:fast}. (AES's $\texttt{0x11B}$ is irreducible so inverses still exist, but $2$ does not generate all $255$ nonzero bytes modulo $\texttt{0x11B}$---$3$ does.)
     \item \textbf{Why Align-and-XOR Works:} Aligning the mask to the highest \texttt{1} bit and XORing it away is literally \textbf{polynomial long division}. Taking the remainder modulo an irreducible degree-8 polynomial guarantees two things at once: the remainder always has degree $\le 7$ (fits in 8 bits), and every nonzero byte has a unique multiplicative inverse (so Reed--Solomon matrices can always be inverted).
+\end{itemize}
+
+\paragraph{A Note on Two Different ``Polynomials'':}
+It is easy to confuse the two ways textbooks use polynomials for Reed--Solomon:
+\begin{itemize}
+    \item \textbf{Inside each byte (this note):} Every 8-bit byte is treated as a degree-$\le 7$ polynomial over $\{0, 1\}$ modulo $\texttt{0x11D}$ so that $+, -, \times, \div$ stay exact within $0$--$255$.
+    \item \textbf{Across shards (the 1960 interpolation view):} Your $k$ data values define a degree-$(k-1)$ polynomial evaluated at $k + m$ distinct coordinates (equivalently, multiplied by a $k$-column Vandermonde matrix), so any $k$ surviving points uniquely lock the curve.
 \end{itemize}
 
 \end{document}
