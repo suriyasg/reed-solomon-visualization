@@ -55,6 +55,8 @@ This repository hosts a **standalone** conference showcase explaining RAID, pari
 | `js/explainer.js` | Scroll progress, `IntersectionObserver` TOC highlighting, Ch 0–5 live interactive widgets | Complete |
 | `lab.html`, `css/lab.css`, `js/lab.js` | Mobile-first 5-step guided interactive sandbox (text & 16×16 pixel-art payloads) | Complete |
 | `js/gf256.js`, `js/rs.js`, `js/sha256.js`, `js/payloads.js` | Real `GF(2^8)` (`0x11d`) RS codec, pure-JS SHA-256, pixel-art/text payloads & canvas renderers | Complete |
+| `latex/main.tex` | Companion worked math notes (`GF(2^3)` & `GF(2^8)` matrix derivations), compiled to `docs/rs-math-notes.pdf` in CI | Complete |
+| `.github/workflows/pages.yml` | GitHub Actions workflow: parity check, LaTeX compile, stage `_site/`, deploy GitHub Pages | Complete |
 | `tests/verify_parity.mjs`, `tests/go_parity_check.sh` | Automated math checks & byte-exact cross-check against `klauspost/reedsolomon v1.15.0` | Complete |
 
 ---

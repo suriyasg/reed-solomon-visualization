@@ -23,16 +23,37 @@ node tests/verify_parity.mjs
 bash tests/go_parity_check.sh
 ```
 
+## GitHub Pages & Companion PDF
+
+This repository deploys via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) without committing any compiled PDF binary to Git:
+
+1. In GitHub, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** (one-time setup).
+2. On every push to `main` (or manual `workflow_dispatch`), CI runs `node tests/verify_parity.mjs`, compiles `latex/main.tex` using `xu-cheng/latex-action@v4`, stages the static site + `docs/rs-math-notes.pdf` into `_site/`, and deploys to GitHub Pages.
+
+All links use the relative path `docs/rs-math-notes.pdf` (no leading `/`) so they work identically on GitHub Pages project URLs and local servers.
+
+To build the PDF locally for an offline conference preview (optional):
+
+```bash
+cd latex && latexmk -pdf main.tex
+mkdir -p ../docs && cp main.pdf ../docs/rs-math-notes.pdf
+```
+
+*(Both `docs/rs-math-notes.pdf` and `_site/` are `.gitignore`d.)*
+
 ## Directory Structure
 
 ```text
 .
+├── .github/workflows/pages.yml # CI: parity check, LaTeX PDF compile, GitHub Pages deploy
 ├── .gitignore
 ├── README.md
 ├── AGENTS.md                  # Authoritative contributor & AI agent guide
 ├── CLAUDE.md                  # Companion guide referencing AGENTS.md
 ├── index.html                 # Route 1: Guided visual explainer (Hero + Chapters 0–6)
 ├── lab.html                   # Route 2: Mobile-first 5-step interactive sandbox
+├── latex/
+│   └── main.tex               # Companion worked math notes (compiled to docs/rs-math-notes.pdf in CI)
 ├── css/
 │   ├── tokens.css             # Light (default) & Dark semantic design tokens and offline font stacks
 │   ├── base.css               # Reset, typography, sticky header, progress bar, badges, deep-dive drawers
